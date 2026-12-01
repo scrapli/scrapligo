@@ -24,6 +24,7 @@ const (
 	CiscoIosxe           PlatformName = "cisco_iosxe"
 	CiscoIosxr           PlatformName = "cisco_iosxr"
 	CiscoNxos            PlatformName = "cisco_nxos"
+	CiscoVedge           PlatformName = "cisco_vedge"
 	CumulusLinux         PlatformName = "cumulus_linux"
 	CumulusVtysh         PlatformName = "cumulus_vtysh"
 	DatacomDmos          PlatformName = "datacom_dmos"
@@ -78,6 +79,7 @@ func GetPlatformNames() []string {
 		string(CiscoIosxe),
 		string(CiscoIosxr),
 		string(CiscoNxos),
+		string(CiscoVedge),
 		string(CumulusLinux),
 		string(CumulusVtysh),
 		string(DatacomDmos),

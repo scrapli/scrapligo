@@ -6,4 +6,4 @@ var LibScrapliVersion = "0.0.8"
 
 // ScrapliDefinitionsVersion is the version of scrapli definitions embedded in assets in this build.
 // This should be set prior to a release via build/update_all.sh.
-var ScrapliDefinitionsVersion = "0.0.6"
+var ScrapliDefinitionsVersion = "0.0.7"
