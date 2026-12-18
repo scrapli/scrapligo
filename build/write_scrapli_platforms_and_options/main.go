@@ -74,7 +74,7 @@ func handlePlatforms() {
 		panic("failed executing template")
 	}
 
-	err = os.WriteFile(
+	err = os.WriteFile( // nolint: gosec,nolintlint
 		platformsFileName,
 		rendered.Bytes(),
 		everyonePerms,
@@ -129,7 +129,7 @@ func handleOptions() {
 		panic("failed executing template")
 	}
 
-	err = os.WriteFile(
+	err = os.WriteFile( // nolint: gosec,nolintlint
 		definitionOptionsFileName,
 		rendered.Bytes(),
 		everyonePerms,

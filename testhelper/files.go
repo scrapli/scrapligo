@@ -24,7 +24,7 @@ func ReadFile(t *testing.T, f string) []byte {
 func WriteFile(t *testing.T, f string, content []byte) {
 	t.Helper()
 
-	err := os.WriteFile(
+	err := os.WriteFile( // nolint: gosec,nolintlint
 		f,
 		content,
 		scrapligoconstants.PermissionsOwnerReadWriteEveryoneRead,

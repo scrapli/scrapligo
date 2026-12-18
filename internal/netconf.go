@@ -14,6 +14,11 @@ var (
 
 type capabilitiesCallbackF = func(caps string) string
 
+type capabilitiesCallback struct {
+	f   capabilitiesCallbackF
+	out string
+}
+
 // NetconfCapabiltiesDispatcher is the interface returned when fetching the singleton
 // netconfCapabilitiesDispatcher. Same story sas logger and session recorder dispatcher.
 type NetconfCapabiltiesDispatcher interface {
@@ -29,7 +34,7 @@ func GetNetconfCapabiltiesDispatcher() NetconfCapabiltiesDispatcher { //nolint: 
 		func() {
 			netconfCapabiltiesDispatcherInst = &netconfCapabilitiesDispatcher{
 				lock:                  sync.RWMutex{},
-				capabilitiesCallbacks: map[uintptr]capabilitiesCallbackF{},
+				capabilitiesCallbacks: map[uintptr]*capabilitiesCallback{},
 			}
 
 			cb := purego.NewCallback(netconfCapabiltiesDispatcherInst.capabilities)
@@ -42,16 +47,19 @@ func GetNetconfCapabiltiesDispatcher() NetconfCapabiltiesDispatcher { //nolint: 
 }
 
 type netconfCapabilitiesDispatcher struct {
-	lock                  sync.RWMutex
-	capabilitiesCallbacks map[uintptr]capabilitiesCallbackF
-	cb                    uintptr
+	lock                    sync.RWMutex
+	capabilitiesCallbacks   map[uintptr]*capabilitiesCallback
+	cb                      uintptr
+	noCallbackRegisteredRet string
 }
 
 func (n *netconfCapabilitiesDispatcher) Register(userData uintptr, f capabilitiesCallbackF) {
 	n.lock.Lock()
 	defer n.lock.Unlock()
 
-	n.capabilitiesCallbacks[userData] = f
+	n.capabilitiesCallbacks[userData] = &capabilitiesCallback{
+		f: f,
+	}
 }
 
 func (n *netconfCapabilitiesDispatcher) Deregister(userData uintptr) {
@@ -69,16 +77,12 @@ func (n *netconfCapabilitiesDispatcher) capabilities(userData uintptr, message *
 	n.lock.RLock()
 	defer n.lock.RUnlock()
 
-	var out string
-
-	cf, ok := n.capabilitiesCallbacks[userData]
+	c, ok := n.capabilitiesCallbacks[userData]
 	if !ok {
-		return &out
+		return &n.noCallbackRegisteredRet
 	}
 
-	msg := strings.Clone(*message)
+	c.out = c.f(strings.Clone(*message))
 
-	out = cf(msg)
-
-	return &out
+	return &c.out
 }
