@@ -59,7 +59,7 @@ func v1Dot1ChunksComplete(b []byte) bool {
 		}
 
 		chunkSize, err := strconv.ParseUint(string(size), 10, 32)
-		if err != nil {
+		if err != nil || chunkSize == 0 {
 			return true
 		}
 

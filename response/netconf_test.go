@@ -88,6 +88,9 @@ func TestNetconfRecordTruncated(t *testing.T) {
 		"chunk-size-not-terminated":    "#12",
 		"chunk-data-shorter-than-size": "#50\n<rpc-reply><description>",
 		"negative-chunk-size":          "#-1\n<rpc-reply/>\n##",
+		"zero-chunk-size":              "#0\n\n##",
+		"no-end-of-chunks-marker":      "#28\n<rpc-reply><data><banner>\n##",
+		"truncated-at-double-hash":     "#127\n<rpc-reply><data><banner>\n##\n",
 	}
 
 	for testName, payload := range cases {
