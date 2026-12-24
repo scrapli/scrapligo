@@ -65,6 +65,14 @@ func TestGetConfig(t *testing.T) {
 			Description: "simple getconfig test",
 			PayloadFile: "getconfig-simple.txt",
 		},
+		"getconfig-double-hash": {
+			Description: "netconf 1.1 reply with chunk data containing a line that is only '##'",
+			PayloadFile: "getconfig-double-hash.txt",
+		},
+		"getconfig-short-chunk": {
+			Description: "netconf 1.1 reply with a chunk shorter than announced ('\\r' dropped)",
+			PayloadFile: "getconfig-short-chunk.txt",
+		},
 	}
 
 	for testName, testCase := range cases {
