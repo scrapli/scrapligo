@@ -40,6 +40,10 @@ const (
 		"     </capabilities>\n" +
 		"</hello>]]>]]>"
 
+	// v1Dot1EndOfReplyPattern matches the end of a reply or notification document followed by the
+	// 1.1 end-of-chunks marker, at the end of the data.
+	v1Dot1EndOfReplyPattern = `</(?:[\w-]+:)?(?:rpc-reply|notification)>\s*\n##\s*$`
+
 	helloPattern      = `(?is)(<(\w+:)?hello.*</(\w+:)?hello>)`
 	capabilityPattern = `(?i)(?:<(?:\w+:)?capability>)(.*?)(?:</(?:\w+:)?capability>)`
 
@@ -65,6 +69,7 @@ const (
 type netconfPatterns struct {
 	v1Dot0Delim        *regexp.Regexp
 	v1Dot1Delim        *regexp.Regexp
+	v1Dot1EndOfReply   *regexp.Regexp
 	hello              *regexp.Regexp
 	capability         *regexp.Regexp
 	messageID          *regexp.Regexp
@@ -84,6 +89,7 @@ func getNetconfPatterns() *netconfPatterns {
 		netconfPatternsInstance = &netconfPatterns{
 			v1Dot0Delim:        regexp.MustCompile(v1Dot0Delim),
 			v1Dot1Delim:        regexp.MustCompile(v1Dot1Delim),
+			v1Dot1EndOfReply:   regexp.MustCompile(v1Dot1EndOfReplyPattern),
 			hello:              regexp.MustCompile(helloPattern),
 			capability:         regexp.MustCompile(capabilityPattern),
 			messageID:          regexp.MustCompile(messageIDPattern),

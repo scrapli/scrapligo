@@ -21,6 +21,56 @@ func getID(match [][]byte) int {
 	return id
 }
 
+// v1Dot1MessageComplete reports whether b holds all of the netconf 1.1 message it starts with.
+//
+// Matching the delimiter pattern alone can not tell: chunk data may contain a line that is just
+// "##", and only a "##" *between* chunks ends the message, so follow the chunk sizes to find it.
+//
+// The channel drops "\r" and ansi escapes, which leaves a chunk that had any shorter than its
+// announced size. Such a message never adds up, so also accept one that visibly ends.
+func v1Dot1MessageComplete(b []byte) bool {
+	return v1Dot1ChunksComplete(b) || getNetconfPatterns().v1Dot1EndOfReply.Match(b)
+}
+
+// v1Dot1ChunksComplete follows the chunk sizes in b and returns false if b ends before the
+// end-of-chunks marker. Data that is not valid chunked framing is reported as complete: reading
+// more would not help, and recording the response reports the parsing error.
+func v1Dot1ChunksComplete(b []byte) bool {
+	for {
+		b = bytes.TrimLeft(b, "\n")
+
+		if len(b) == 0 {
+			return false
+		}
+
+		if b[0] != '#' {
+			return true
+		}
+
+		size, rest, found := bytes.Cut(b[1:], []byte("\n"))
+
+		if bytes.HasPrefix(size, []byte("#")) {
+			return true
+		}
+
+		if !found {
+			// the chunk header itself has not been fully read yet
+			return false
+		}
+
+		chunkSize, err := strconv.ParseUint(string(size), 10, 32)
+		if err != nil {
+			return true
+		}
+
+		if uint64(len(rest)) < chunkSize {
+			return false
+		}
+
+		b = rest[chunkSize:]
+	}
+}
+
 func (d *Driver) read() {
 	var b []byte
 
@@ -59,7 +109,7 @@ func (d *Driver) read() {
 				}
 
 				b = []byte(ss[1])
-			} else if d.Channel.PromptPattern.Match(b) {
+			} else if d.SelectedVersion != V1Dot1 || v1Dot1MessageComplete(b) {
 				var messageID int
 
 				var subID int

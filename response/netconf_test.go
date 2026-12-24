@@ -81,3 +81,24 @@ func TestNetconfRecord(t *testing.T) {
 		t.Run(testName, f)
 	}
 }
+
+func TestNetconfRecordTruncated(t *testing.T) {
+	cases := map[string]string{
+		"no-data-after-chunk-marker":   "#",
+		"chunk-size-not-terminated":    "#12",
+		"chunk-data-shorter-than-size": "#50\n<rpc-reply><description>",
+		"negative-chunk-size":          "#-1\n<rpc-reply/>\n##",
+	}
+
+	for testName, payload := range cases {
+		t.Run(testName, func(t *testing.T) {
+			r := response.NewNetconfResponse(nil, nil, "localhost", 830, "1.1")
+
+			r.Record([]byte(payload))
+
+			if r.Failed == nil {
+				t.Fatalf("%s: expected truncated response to be marked failed", testName)
+			}
+		})
+	}
+}

@@ -23,6 +23,8 @@ const (
 	// for us that is a max of 10 chars that the chunk size could be when we are parsing it out of
 	// raw bytes.
 	maxChunkSizeCharLen = 10
+
+	v1Dot1EndOfChunks = "\n##"
 )
 
 var errNetconf1Dot1Error = errors.New("unable to parse netconf 1.1 response")
@@ -189,6 +191,12 @@ func (r *NetconfResponse) record1dot1Chunks() error {
 
 		cursor++
 
+		if cursor >= len(d) {
+			return errNetconf1Dot1ParseError(
+				"unable to parse netconf response: data ends in a chunk marker",
+			)
+		}
+
 		if d[cursor] == byte('#') {
 			break
 		}
@@ -196,6 +204,10 @@ func (r *NetconfResponse) record1dot1Chunks() error {
 		var chunkSizeStr string
 
 		for chunkSizeLen := 0; chunkSizeLen <= maxChunkSizeCharLen; chunkSizeLen++ {
+			if cursor+chunkSizeLen >= len(d) {
+				break
+			}
+
 			if d[cursor+chunkSizeLen] == byte('\n') {
 				chunkSizeStr = string(d[cursor : cursor+chunkSizeLen])
 
@@ -218,6 +230,26 @@ func (r *NetconfResponse) record1dot1Chunks() error {
 					"unable to parse netconf response: unable to parse chunk size '%s': %s",
 					chunkSizeStr,
 					err,
+				),
+			)
+		}
+
+		if body := bytes.TrimSuffix(d, []byte(v1Dot1EndOfChunks)); len(body) < len(d) &&
+			cursor <= len(body) && chunkSize > len(body)-cursor {
+			// the channel drops "\r" and ansi escapes, so a chunk that contained any is shorter
+			// than announced; do not let the last chunk run into the end-of-chunks marker
+			joined = append(joined, body[cursor:]...)
+
+			break
+		}
+
+		if chunkSize < 0 || chunkSize > len(d)-cursor {
+			return errNetconf1Dot1ParseError(
+				fmt.Sprintf(
+					"unable to parse netconf response: chunk size %d does not fit the remaining"+
+						" %d bytes",
+					chunkSize,
+					len(d)-cursor,
 				),
 			)
 		}

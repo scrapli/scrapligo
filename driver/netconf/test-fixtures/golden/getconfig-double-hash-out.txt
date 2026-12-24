@@ -1,0 +1,3 @@
+<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="101"><data><interface><name>eth0</name><description>
+##
+uplink</description></interface></data></rpc-reply>
