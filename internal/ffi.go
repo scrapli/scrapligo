@@ -92,6 +92,7 @@ type driverOptions struct {
 			knownHostsPath                   uintptr
 			knownHostsPathLen                uintptr
 			libssh2Trace                     *bool
+			keepaliveIntervalS               *uint32
 			proxyJumpHost                    uintptr
 			proxyJumpHostLen                 uintptr
 			proxyJumpPort                    *uint16

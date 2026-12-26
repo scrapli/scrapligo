@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	scrapligocli "github.com/scrapli/scrapligo/v2/cli"
 	scrapligooptions "github.com/scrapli/scrapligo/v2/options"
@@ -17,6 +18,7 @@ func TestTransportSSH2Options(t *testing.T) {
 		scrapligooptions.WithTransportSSH2(),
 		scrapligooptions.WithSSH2KnownHostsPath("ssh2/known/hosts/path"),
 		scrapligooptions.WithSSH2LibSSH2Trace(),
+		scrapligooptions.WithSSH2KeepaliveInterval(30*time.Second),
 		scrapligooptions.WithSSH2ProxyJumpHost("thisjumpyhost"),
 		scrapligooptions.WithSSH2ProxyJumpPort(1234),
 		scrapligooptions.WithSSH2ProxyJumpUsername("jumpuser"),

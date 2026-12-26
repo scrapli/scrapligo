@@ -53,11 +53,12 @@
   "transportSSH2": {
     "known_hosts_path": "ssh2/known/hosts/path",
     "libssh2trace": true,
+    "keepalive_interval_s": 30,
     "proxy_jump_host": "thisjumpyhost",
     "proxy_jump_port": 1234,
     "proxy_jump_username": "jumpuser",
     "proxy_jump_password": "jumppass",
-    "proxy_jump_private_key_path": "",
+    "proxy_jump_private_key_path": "jumpprivatekey",
     "proxy_jump_private_key_passphrase": "jumpprivatekeypassphrase",
     "proxy_jump_libssh2trace": true
   },
