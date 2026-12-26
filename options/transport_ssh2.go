@@ -91,7 +91,7 @@ func WithSSH2ProxyJumpPassword(s string) Option {
 // style connection.
 func WithSSH2ProxyJumpPrivateKeyPath(s string) Option {
 	return func(o *scrapligointernal.Options) error {
-		o.Transport.SSH2.ProxyJumpPrivateKeyPassphrase = s
+		o.Transport.SSH2.ProxyJumpPrivateKeyPath = s
 
 		return nil
 	}
