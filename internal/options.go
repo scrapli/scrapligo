@@ -428,8 +428,9 @@ func (o *TransportBinOptions) apply(opts *driverOptions) {
 
 // TransportSSH2Options holds (lib)"ssh2" transport specific options.
 type TransportSSH2Options struct {
-	KnownHostsPath string
-	LibSSH2Trace   bool
+	KnownHostsPath     string
+	LibSSH2Trace       bool
+	KeepaliveIntervalS uint32
 
 	// proxy jump related
 	ProxyJumpHost                 string
@@ -451,6 +452,10 @@ func (o *TransportSSH2Options) apply(opts *driverOptions) {
 
 	if o.LibSSH2Trace {
 		opts.transport.ssh2.libssh2Trace = &o.LibSSH2Trace
+	}
+
+	if o.KeepaliveIntervalS != 0 {
+		opts.transport.ssh2.keepaliveIntervalS = &o.KeepaliveIntervalS
 	}
 
 	if o.ProxyJumpHost != "" {

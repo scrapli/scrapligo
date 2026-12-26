@@ -1,6 +1,12 @@
 package options
 
-import scrapligointernal "github.com/scrapli/scrapligo/v2/internal"
+import (
+	"math"
+	"time"
+
+	scrapligoerrors "github.com/scrapli/scrapligo/v2/errors"
+	scrapligointernal "github.com/scrapli/scrapligo/v2/internal"
+)
 
 // WithSSH2KnownHostsPath sets the known hosts file to use with libssh2 connections.
 func WithSSH2KnownHostsPath(s string) Option {
@@ -15,6 +21,31 @@ func WithSSH2KnownHostsPath(s string) Option {
 func WithSSH2LibSSH2Trace() Option {
 	return func(o *scrapligointernal.Options) error {
 		o.Transport.SSH2.LibSSH2Trace = true
+
+		return nil
+	}
+}
+
+// WithSSH2KeepaliveInterval sets the interval between ssh keepalives sent on the connection to the
+// host we connect to (with proxy jump, that is the jump host) -- this keeps a quiet session from
+// being dropped by a middlebox (nat, firewall, proxy) with an idle timeout. The interval is rounded
+// down to whole seconds; keepalives are disabled by default.
+func WithSSH2KeepaliveInterval(t time.Duration) Option {
+	return func(o *scrapligointernal.Options) error {
+		if t < time.Second {
+			return scrapligoerrors.NewOptionsError(
+				"ssh2 keepalive interval must be at least one second",
+				nil,
+			)
+		}
+
+		s := t / time.Second
+
+		if s > math.MaxUint32 {
+			return scrapligoerrors.NewOptionsError("ssh2 keepalive interval too large", nil)
+		}
+
+		o.Transport.SSH2.KeepaliveIntervalS = uint32(s)
 
 		return nil
 	}
