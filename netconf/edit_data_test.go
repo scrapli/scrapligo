@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -72,5 +73,40 @@ func TestEditData(t *testing.T) {
 
 			assertResult(t, r, testGoldenPath)
 		})
+	}
+}
+
+func TestEditDataDatastore(t *testing.T) {
+	testFixturePath, err := filepath.Abs("./fixtures/edit-data-simple")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	n := getNetconf(t, testFixturePath)
+
+	_, err = n.Open(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() {
+		_, _ = n.Close(ctx)
+	}()
+
+	r, err := n.EditData(
+		ctx,
+		`<system xmlns="urn:some:data"></system>`,
+		scrapligonetconf.WithDatastore(scrapligonetconf.DatastoreTypeCandidate),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	expected := "<datastore>ds:candidate</datastore>"
+	if !strings.Contains(r.Input, expected) {
+		t.Fatalf("expected input to contain %q, got %q", expected, r.Input)
 	}
 }

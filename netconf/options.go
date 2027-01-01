@@ -38,6 +38,8 @@ func WithDatastore(t DatastoreType) Option {
 			to.target = &t
 		case *getDataOptions:
 			to.datastore = &t
+		case *editDataOptions:
+			to.datastore = &t
 		case *lockOptions:
 			to.target = &t
 		case *unlockOptions:
