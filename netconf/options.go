@@ -208,6 +208,17 @@ func WithOrigin() Option {
 	}
 }
 
+// WithOriginFilters sets the origin filters for the rpc -- the fully formed origin filter xml
+// payload to embed, i.e. `<origin-filter>or:intended</origin-filter>`.
+func WithOriginFilters(s string) Option {
+	return func(o any) {
+		switch to := o.(type) {
+		case *getDataOptions:
+			to.originFilters = s
+		}
+	}
+}
+
 // WithForceClose closes a netconf session without "nicely" sending a close-session rpc.
 func WithForceClose() Option {
 	return func(o any) {

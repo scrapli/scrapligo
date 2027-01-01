@@ -85,8 +85,8 @@ func (o *getDataOptions) getDefaultsType() *uint8 {
 //   - WithDefaultsType
 //   - WithConfigFilter
 //   - WithMaxDepth
+//   - WithOriginFilters
 //   - WithOrigin
-//   - WithDefaultsType
 func (n *Netconf) GetData(
 	ctx context.Context,
 	options ...Option,
